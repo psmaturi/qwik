@@ -96,14 +96,14 @@ export default function BranchDetailsPage() {
             const slots = hours[key] ?? [];
             return (
               <div key={key} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="w-28 font-bold">{label}</span>
+                <span className="w-full font-bold sm:w-28">{label}</span>
                 {slots.length === 0 && <span className="text-muted">Closed</span>}
                 {slots.map((slot, i) => (
-                  <span key={i} className="flex items-center gap-1.5">
+                  <span key={i} className="flex w-full items-center gap-1.5 sm:w-auto">
                     <Input
                       type="time"
                       aria-label={`${label} opens`}
-                      className="h-9 w-32"
+                      className="h-9 min-w-0 flex-1 sm:w-32 sm:flex-none"
                       value={slot[0]}
                       onChange={(e) => setHours({ ...hours, [key]: slots.map((s, j) => (j === i ? [e.target.value, s[1]] : s)) })}
                     />
@@ -111,7 +111,7 @@ export default function BranchDetailsPage() {
                     <Input
                       type="time"
                       aria-label={`${label} closes`}
-                      className="h-9 w-32"
+                      className="h-9 min-w-0 flex-1 sm:w-32 sm:flex-none"
                       value={slot[1]}
                       onChange={(e) => setHours({ ...hours, [key]: slots.map((s, j) => (j === i ? [s[0], e.target.value] : s)) })}
                     />

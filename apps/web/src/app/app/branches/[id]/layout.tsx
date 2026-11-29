@@ -26,6 +26,9 @@ export default function BranchLayout({ children }: { children: React.ReactNode }
   useEffect(() => {
     void reload();
   }, [reload]);
+  useEffect(() => {
+    if (branch) document.title = `${branch.name} · Qwik admin`;
+  }, [branch]);
 
   if (error) return <p className="font-bold text-stop">{error}</p>;
   if (!branch) return <Spinner />;
@@ -51,7 +54,7 @@ export default function BranchLayout({ children }: { children: React.ReactNode }
             Branch code <span className="font-board font-bold text-ink">{branch.shortCode}</span>
           </p>
         </div>
-        <nav aria-label="Branch sections" className="no-print flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
+        <nav aria-label="Branch sections" className="no-print relative flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
           {tabs.map((t) => {
             const active = pathname === t.href;
             return (

@@ -81,7 +81,7 @@ export default function StaffAccountsPage() {
       )}
       <FormError message={error} />
 
-      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
+      <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
         <table className="w-full min-w-[680px] text-left">
           <thead className="border-b border-line text-sm text-muted">
             <tr>
@@ -99,7 +99,9 @@ export default function StaffAccountsPage() {
                 <td className="px-5 py-4">
                   <span className="font-bold">{u.name}</span>
                   {u.id === me?.id && <span className="ml-2 text-sm text-muted">(you)</span>}
-                  <span className="block text-sm text-muted">{u.email}</span>
+                  <a href={`mailto:${u.email}`} className="block text-sm text-muted underline-offset-2 hover:text-ink hover:underline">
+                    {u.email}
+                  </a>
                 </td>
                 <td className="px-5 py-4">{ROLE[u.role].label}</td>
                 <td className="px-5 py-4">{branchName(u.branchId)}</td>

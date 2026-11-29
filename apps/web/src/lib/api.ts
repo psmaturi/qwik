@@ -38,9 +38,29 @@ export const setAccessToken = (t: string | null) => {
 };
 export const getAccessToken = () => accessToken;
 
+/** Remembers that this browser has signed in, so anonymous visitors never hit /auth/refresh. */
+const HINT = "qwik:signed-in";
+export const markSignedIn = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(HINT, "1");
+    else localStorage.removeItem(HINT);
+  } catch {
+    /* storage unavailable */
+  }
+};
+export const maySignedIn = () => {
+  try {
+    return localStorage.getItem(HINT) === "1";
+  } catch {
+    return true;
+  }
+};
+
 async function refreshOnce(): Promise<SessionPayload | null> {
   const r = await fetch("/api/auth/refresh", { method: "POST", credentials: "include" });
+  if (r.status === 401) markSignedIn(false);
   if (!r.ok) return null;
+  markSignedIn(true);
   const body = (await r.json()) as SessionPayload;
   accessToken = body.accessToken;
   return body;

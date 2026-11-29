@@ -61,7 +61,7 @@ export default function BranchesPage() {
         </dl>
       )}
 
-      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
+      <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
         <table className="w-full min-w-[720px] text-left">
           <thead className="border-b border-line text-sm text-muted">
             <tr>

@@ -112,7 +112,9 @@ function StaffConsole() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line bg-surface px-5 py-3">
-        <Logo />
+        <Link href="/staff" aria-label="Staff dashboard home">
+          <Logo />
+        </Link>
         <div className="flex flex-wrap items-center gap-3">
           {branches && branches.length > 1 && (
             <label className="flex items-center gap-2 text-sm">
@@ -154,7 +156,7 @@ function StaffConsole() {
             </label>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           <LiveIndicator connected={connected} updatedAt={updatedAt} />
           {state && (
             <a href={`/display/${state.branch.shortCode}`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-ctl)] px-3 text-sm font-bold hover:bg-line-2">
@@ -178,10 +180,10 @@ function StaffConsole() {
       {!state ? (
         <div className="grid flex-1 place-items-center text-muted">{branches?.length === 0 ? <NoBranch /> : "Loading queue…"}</div>
       ) : (
-        <div className="grid flex-1 gap-0 lg:grid-cols-[minmax(340px,420px)_1fr]">
+        <div className="grid flex-1 grid-cols-[minmax(0,1fr)] gap-0 lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]">
           {/* ---- My counter ---- */}
           <section aria-labelledby="my-counter" className="flex flex-col gap-5 border-line bg-surface p-5 lg:border-r">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h1 id="my-counter" className="font-board text-2xl font-extrabold">
                 {counter?.name ?? "No counter"}
               </h1>
@@ -276,7 +278,7 @@ function StaffConsole() {
                 {svc.tokens.length === 0 ? (
                   <p className="py-4 text-[15px] text-muted">No one waiting.</p>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="relative overflow-x-auto">
                     <table className="w-full min-w-[640px] text-left text-[15px]">
                       <thead className="text-sm text-muted">
                         <tr>

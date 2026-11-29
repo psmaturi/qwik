@@ -80,7 +80,7 @@ export default function WhatsAppSimulator() {
   const lastOut = [...messages].reverse().find((m) => m.direction === "out");
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[360px_1fr]">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
       <aside className="flex flex-col gap-6 border-line bg-surface p-6 lg:border-r">
         <Logo />
         <div>

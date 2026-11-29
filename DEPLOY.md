@@ -47,6 +47,8 @@ Sign in to all four with your GitHub account. About 20 minutes in total. Secrets
    |---|---|
    | `API_INTERNAL_URL` | `https://qwik-api.onrender.com` (your Render URL) |
    | `NEXT_PUBLIC_SOCKET_URL` | the same Render URL |
+   | `NEXT_PUBLIC_DEMO_MODE` | `true` only if you seed the demo clinic (step 5); it shows the demo links and demo login hint |
+   | `NEXT_PUBLIC_SITE_URL` | your Vercel URL (for share previews and the sitemap; optional on Vercel) |
 
 4. **Deploy.** Note your URL, e.g. `https://qwik-xyz.vercel.app`.
 

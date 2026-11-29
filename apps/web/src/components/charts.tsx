@@ -19,7 +19,7 @@ function useWidth<T extends HTMLElement>() {
   const [w, setW] = useState(640);
   useEffect(() => {
     if (!ref.current) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.floor(e!.contentRect.width))));
+    const ro = new ResizeObserver(([e]) => setW(Math.max(200, Math.floor(e!.contentRect.width))));
     ro.observe(ref.current);
     return () => ro.disconnect();
   }, []);
@@ -225,7 +225,7 @@ export function Heatmap({ cells }: { cells: { dow: number; hour: number; count: 
 
   return (
     <div className="relative">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="border-separate" style={{ borderSpacing: 2 }} aria-label="Joins by day of week and hour">
           <thead>
             <tr>

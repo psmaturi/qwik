@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { api, refreshSession, setAccessToken, type Profile, type SessionPayload } from "./api";
+import { api, markSignedIn, maySignedIn, refreshSession, setAccessToken, type Profile, type SessionPayload } from "./api";
 
 interface AuthState {
   user: Profile | null;
@@ -20,6 +20,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (!maySignedIn()) {
+      setReady(true);
+      return;
+    }
     refreshSession().then((s) => {
       setUser(s?.user ?? null);
       setReady(true);
@@ -29,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const accept = useCallback((s: SessionPayload) => {
     setAccessToken(s.accessToken);
     setUser(s.user);
+    markSignedIn(true);
     return s.user;
   }, []);
 
@@ -42,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await api("/auth/logout", { method: "POST", auth: false }).catch(() => {});
         setAccessToken(null);
         setUser(null);
+        markSignedIn(false);
       },
       reload: async () => {
         const { user: u } = await api<{ user: Profile }>("/auth/me");

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui";
-import { TAGLINE } from "@/components/Brand";
+import { DEMO_CODE, DEMO_MODE, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { HeroTicket } from "@/components/HeroTicket";
 
 const STEPS = [
@@ -21,17 +20,7 @@ const BUSINESSES = [
 export default function Landing() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
-        <Logo />
-        <nav className="flex items-center gap-2">
-          <Link href="/login" className="inline-flex h-10 items-center rounded-[var(--radius-ctl)] px-4 font-bold hover:bg-line-2">
-            Sign in
-          </Link>
-          <Link href="/register" className="inline-flex h-10 items-center rounded-[var(--radius-ctl)] bg-ink px-4 font-bold text-white hover:bg-ink-2">
-            Create account
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1">
         <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 pb-20 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
@@ -45,18 +34,20 @@ export default function Landing() {
               <Link href="/register" className="inline-flex h-13 items-center rounded-[var(--radius-ctl)] bg-go px-6 text-lg font-bold text-white hover:bg-go-dark">
                 Set up your queue
               </Link>
-              <Link href="/j/BR-DEMO" className="inline-flex h-13 items-center rounded-[var(--radius-ctl)] border border-line bg-surface px-6 text-lg font-bold hover:border-ink-3">
-                Join the demo clinic
-              </Link>
+              {DEMO_MODE && (
+                <Link href={`/j/${DEMO_CODE}`} className="inline-flex h-13 items-center rounded-[var(--radius-ctl)] border border-line bg-surface px-6 text-lg font-bold hover:border-ink-3">
+                  Join the demo clinic
+                </Link>
+              )}
             </div>
             <p className="mt-4 text-sm text-muted">Works for walk-ins without WhatsApp too: staff can add them, or they join on the web.</p>
           </div>
           <HeroTicket />
         </section>
 
-        <section aria-labelledby="how" className="bg-ink py-20 text-white">
+        <section id="how" aria-labelledby="how-title" className="scroll-mt-4 bg-ink py-20 text-white">
           <div className="mx-auto max-w-6xl px-6">
-            <h2 id="how" className="font-board text-3xl font-extrabold">
+            <h2 id="how-title" className="font-board text-3xl font-extrabold">
               How a visit works
             </h2>
             <ol className="mt-10 grid gap-10 md:grid-cols-3">
@@ -71,14 +62,14 @@ export default function Landing() {
           </div>
         </section>
 
-        <section aria-labelledby="who" className="mx-auto max-w-6xl px-6 py-20">
-          <h2 id="who" className="font-board text-3xl font-extrabold">
+        <section id="who" aria-labelledby="who-title" className="mx-auto max-w-6xl scroll-mt-4 px-5 py-20 sm:px-6">
+          <h2 id="who-title" className="font-board text-3xl font-extrabold">
             One system for every kind of counter
           </h2>
           <p className="mt-3 max-w-[60ch] text-lg text-muted">
             Pick your business type and we set up the queues and counters. Change names, questions and timings any time. Your printed QR code keeps working.
           </p>
-          <div className="mt-10 overflow-x-auto">
+          <div className="relative mt-10 overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">
               <thead>
                 <tr className="border-b-2 border-ink text-sm">
@@ -117,15 +108,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted">
-          <span className="flex flex-wrap items-center gap-3">
-            <Logo size="sm" />
-            <span className="font-display text-base font-semibold text-ink-3">{TAGLINE}</span>
-          </span>
-          <p>Customers only get messages about their own token. No marketing, ever.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

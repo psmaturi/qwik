@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
   poweredByHeader: false,
+  // No floating Next.js dev indicator over the UI.
+  devIndicators: false,
   async headers() {
     return [
       // The service worker must never be served stale.

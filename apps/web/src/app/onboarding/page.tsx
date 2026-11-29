@@ -85,7 +85,9 @@ function Wizard() {
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-6 py-5">
-        <Logo />
+        <Link href="/app" aria-label="Qwik admin home">
+          <Logo />
+        </Link>
         {params.get("add") && (
           <Link href="/app" className="font-bold text-muted hover:text-ink">
             Cancel

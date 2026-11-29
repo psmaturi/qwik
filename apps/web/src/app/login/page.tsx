@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/AuthShell";
+import { DEMO_MODE } from "@/components/SiteChrome";
 import { Button, Field, FormError, Input } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -69,9 +70,11 @@ function LoginForm() {
         <Button type="submit" variant="ink" size="lg" loading={busy}>
           Sign in
         </Button>
+        {DEMO_MODE && (
         <p className="rounded-[var(--radius-ctl)] bg-line-2 px-4 py-3 text-sm text-muted">
           Demo: <span className="font-bold text-ink">owner@demo.qwik.test</span> or <span className="font-bold text-ink">staff@demo.qwik.test</span>, password <span className="font-bold text-ink">Demo@1234</span>
         </p>
+        )}
       </form>
     </AuthShell>
   );

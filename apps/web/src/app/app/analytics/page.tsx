@@ -161,7 +161,7 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="mt-4">
                   {asTable ? (
-                    <div className="max-h-80 overflow-auto">
+                    <div className="relative max-h-80 overflow-auto">
                       <table className="w-full text-left text-[15px]">
                         <thead className="sticky top-0 bg-surface text-sm text-muted">
                           <tr>
@@ -191,7 +191,7 @@ export default function AnalyticsPage() {
                 </div>
               </section>
 
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
                 <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
                   <h2 className="text-lg font-bold">Average wait per day</h2>
                   <p className="text-sm text-muted">Minutes from joining to being called</p>
@@ -208,7 +208,7 @@ export default function AnalyticsPage() {
                 </section>
               </div>
 
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
                 <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
                   <h2 className="text-lg font-bold">How people joined</h2>
                   <div className="mt-4">
@@ -242,7 +242,7 @@ export default function AnalyticsPage() {
 
               <section className="rounded-[var(--radius-card)] border border-line bg-surface">
                 <h2 className="px-5 pt-5 text-lg font-bold">By queue</h2>
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="mt-3 w-full min-w-[640px] text-left text-[15px]">
                     <thead className="border-b border-line text-sm text-muted">
                       <tr>

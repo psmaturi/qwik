@@ -63,12 +63,12 @@ export default function DisplayPage() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-ink text-white">
-      <header className="flex items-center justify-between gap-6 border-b border-white/10 px-[3vw] py-[2vh]">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-white/10 px-[3vw] py-[2vh]">
         <div>
           <h1 className="font-board text-[clamp(1.4rem,2.4vw,2.6rem)] font-extrabold leading-tight">{state?.branch.orgName ?? "…"}</h1>
           <p className="text-[clamp(1rem,1.4vw,1.6rem)] text-white/70">{state?.branch.name}</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span className="no-print">
             <LiveIndicator connected={connected} updatedAt={updatedAt} dark />
           </span>
