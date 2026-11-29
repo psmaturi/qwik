@@ -13,3 +13,6 @@ coverage/
 next-env.d.ts
 test-results/
 playwright-report/
+
+# Private planning document (kept local)
+Virtual_Queue_Platform_Project_Guide.pdf
