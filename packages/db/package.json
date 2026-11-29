@@ -1,5 +1,5 @@
 {
-  "name": "@tokenflow/db",
+  "name": "@qwik/db",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     "@prisma/client": "^6.19.0"
   },
   "devDependencies": {
-    "@tokenflow/shared": "*",
+    "@qwik/shared": "*",
     "@types/node": "^22.0.0",
     "bcryptjs": "^3.0.2",
     "prisma": "^6.19.0",

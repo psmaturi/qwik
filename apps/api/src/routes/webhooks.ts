@@ -5,8 +5,8 @@
  *    enqueue the work, and return 200 fast (the bot runs in the worker).
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { prisma } from "@tokenflow/db";
-import { enqueueInbound, enqueueStatus, parseMetaWebhook, verifyMetaSignature } from "@tokenflow/core";
+import { prisma } from "@qwik/db";
+import { enqueueInbound, enqueueStatus, parseMetaWebhook, verifyMetaSignature } from "@qwik/core";
 import { config } from "../config";
 import { AppError } from "../lib/errors";
 

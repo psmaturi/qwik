@@ -13,8 +13,8 @@
  */
 import { performance } from "node:perf_hooks";
 import { io, type Socket } from "socket.io-client";
-import { prisma } from "@tokenflow/db";
-import { generatePublicSlug } from "@tokenflow/shared";
+import { prisma } from "@qwik/db";
+import { generatePublicSlug } from "@qwik/shared";
 
 const arg = (name: string, def: number) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -47,13 +47,13 @@ async function main() {
   console.log(`Load test against ${API}: ${CLIENTS} live status pages, ${CALLS} calls, ${JOINS} joins\n`);
 
   // Remove leftovers from an interrupted earlier run.
-  await prisma.organization.deleteMany({ where: { name: { startsWith: "Load " }, users: { some: { email: { endsWith: "@test.tokenflow.dev" } } } } });
+  await prisma.organization.deleteMany({ where: { name: { startsWith: "Load " }, users: { some: { email: { endsWith: "@test.qwik.test" } } } } });
 
   // ---- Setup: a business with one queue and 10 open counters ----
   const id = Math.random().toString(36).slice(2, 8);
   const reg = await http("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ orgName: `Load ${id}`, orgType: "OTHER", name: "Load", email: `load-${id}@test.tokenflow.dev`, password: "Password123" }),
+    body: JSON.stringify({ orgName: `Load ${id}`, orgType: "OTHER", name: "Load", email: `load-${id}@test.qwik.test`, password: "Password123" }),
   });
   const token: string = reg.accessToken;
   const { branch } = await http("/branches", { method: "POST", token, body: JSON.stringify({ name: "Load branch", template: "OTHER" }) });

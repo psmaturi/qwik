@@ -62,7 +62,7 @@ describe("branches + QR", () => {
 
     const svg = await app.inject({ method: "GET", url: `/branches/${branchId}/qr?format=svg&download=true`, headers: owner.auth });
     expect(svg.headers["content-type"]).toContain("image/svg+xml");
-    expect(svg.headers["content-disposition"]).toContain(`tokenflow-${shortCode}.svg`);
+    expect(svg.headers["content-disposition"]).toContain(`qwik-${shortCode}.svg`);
   });
 
   it("regenerating the code issues a new one (old posters stop working)", async () => {

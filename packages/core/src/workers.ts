@@ -8,6 +8,7 @@ import { core } from "./context";
 import { QUEUE, getQueue, type InboundJob, type NoShowJob, type NotifyJob, type StatusJob } from "./jobs";
 import { PermanentSendError } from "./messaging/whatsapp-cloud";
 import { applyDeliveryStatus, deliverNotification, markNotificationFailed } from "./notify";
+import { deliverPush } from "./push";
 import { handleNoShowTimer, runRetention } from "./timers";
 
 export interface WorkerOptions {
@@ -24,6 +25,7 @@ export async function startWorkers(opts: WorkerOptions): Promise<Worker[]> {
   const notifications = new Worker(
     QUEUE.notifications,
     async (job: Job<NotifyJob>) => {
+      if (job.name === "push") return deliverPush(job.data.tokenId, job.data.type);
       try {
         return await deliverNotification(job.data.tokenId, job.data.type, job.data.notificationId);
       } catch (err) {
@@ -39,7 +41,7 @@ export async function startWorkers(opts: WorkerOptions): Promise<Worker[]> {
     { ...base, concurrency: opts.concurrency ?? 10 },
   );
   notifications.on("failed", async (job, err) => {
-    if (!job) return;
+    if (!job || job.name === "push") return;
     const final = job.attemptsMade >= (job.opts.attempts ?? 1) || err instanceof UnrecoverableError;
     log.warn({ jobId: job.id, attempt: job.attemptsMade, err: err.message, final }, "notification failed");
     if (final && job.data.notificationId) await markNotificationFailed(job.data.notificationId, err.message).catch(() => {});

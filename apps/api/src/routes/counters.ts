@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { currentUser } from "../plugins/auth";
 import { conflict, forbidden } from "../lib/errors";
 import { branchIdParam, counterBody, idParam, updateCounterBody } from "../lib/schemas";

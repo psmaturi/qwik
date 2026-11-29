@@ -23,6 +23,9 @@ const envSchema = z.object({
   ENABLE_DEV_TOOLS: z.stringbool().default(false),
   /** BullMQ key prefix; tests use their own so they never touch dev queues. */
   QUEUE_PREFIX: z.string().default("tf"),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().optional(),
 });
 
 export type Config = z.infer<typeof envSchema>;

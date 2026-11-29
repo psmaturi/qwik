@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BellRing, Clock, Star } from "lucide-react";
+import { PushToggle } from "@/components/PushToggle";
 import { Button, FormError, LiveIndicator, Spinner, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useLive } from "@/lib/live";
@@ -175,6 +176,8 @@ export default function StatusPage() {
           </ul>
         </section>
       )}
+
+      {(state.status === "WAITING" || state.status === "SKIPPED") && <PushToggle slug={slug} />}
 
       <FormError message={error} />
 

@@ -1,18 +1,18 @@
-name: tokenflow
+name: qwik
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: tokenflow
-      POSTGRES_PASSWORD: tokenflow
-      POSTGRES_DB: tokenflow
+      POSTGRES_USER: qwik
+      POSTGRES_PASSWORD: qwik
+      POSTGRES_DB: qwik
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tokenflow -d tokenflow"]
+      test: ["CMD-SHELL", "pg_isready -U qwik -d qwik"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -37,7 +37,7 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://tokenflow:tokenflow@postgres:5432/tokenflow?schema=public
+      DATABASE_URL: postgresql://qwik:qwik@postgres:5432/qwik?schema=public
       REDIS_URL: redis://redis:6379
       API_PORT: "4100"
     ports: ["4100:4100"]
@@ -56,7 +56,7 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://tokenflow:tokenflow@postgres:5432/tokenflow?schema=public
+      DATABASE_URL: postgresql://qwik:qwik@postgres:5432/qwik?schema=public
       REDIS_URL: redis://redis:6379
     depends_on:
       api: { condition: service_healthy }

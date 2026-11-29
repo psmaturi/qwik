@@ -10,7 +10,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 async function createBusiness(request: APIRequestContext) {
-  const email = `e2e-${uid()}@test.tokenflow.dev`;
+  const email = `e2e-${uid()}@test.qwik.test`;
   const password = "Password123";
   const reg = await request.post("/api/auth/register", {
     data: { orgName: `E2E Clinic ${uid()}`, orgType: "OTHER", name: "E2E Owner", email, password },

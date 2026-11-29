@@ -8,7 +8,7 @@ export async function makeApp(): Promise<FastifyInstance> {
   return app;
 }
 
-export const uniqueEmail = (tag = "user") => `${tag}-${randomUUID().slice(0, 8)}@test.tokenflow.dev`;
+export const uniqueEmail = (tag = "user") => `${tag}-${randomUUID().slice(0, 8)}@test.qwik.test`;
 
 export function cookieFrom(res: LightMyRequestResponse, name: string): string | undefined {
   const c = res.cookies.find((x) => x.name === name);

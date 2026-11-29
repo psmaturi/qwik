@@ -70,7 +70,7 @@ function LoginForm() {
           Sign in
         </Button>
         <p className="rounded-[var(--radius-ctl)] bg-line-2 px-4 py-3 text-sm text-muted">
-          Demo: <span className="font-bold text-ink">owner@demo.tokenflow.dev</span> or <span className="font-bold text-ink">staff@demo.tokenflow.dev</span>, password <span className="font-bold text-ink">Demo@1234</span>
+          Demo: <span className="font-bold text-ink">owner@demo.qwik.test</span> or <span className="font-bold text-ink">staff@demo.qwik.test</span>, password <span className="font-bold text-ink">Demo@1234</span>
         </p>
       </form>
     </AuthShell>

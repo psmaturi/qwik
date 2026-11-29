@@ -3,7 +3,7 @@
  * through the configured MessagingProvider. Called by the worker (with BullMQ
  * retries + backoff); every attempt is tracked in the notifications table.
  */
-import { prisma, type NotificationType } from "@tokenflow/db";
+import { prisma, type NotificationType } from "@qwik/db";
 import { core } from "./context";
 import type { OutgoingMessage } from "./messaging/types";
 import { setBotState } from "./bot-state";

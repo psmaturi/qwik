@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type { AddressInfo } from "node:net";
 import { io as connect, type Socket } from "socket.io-client";
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { makeApp, registerOwner, setupBranch, webJoin, type BranchSetup, type Owner } from "./helpers";
 
 let app: FastifyInstance;

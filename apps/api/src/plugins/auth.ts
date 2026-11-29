@@ -1,6 +1,6 @@
 import fp from "fastify-plugin";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { prisma, type Role } from "@tokenflow/db";
+import { prisma, type Role } from "@qwik/db";
 import { verifyAccessToken } from "../lib/auth";
 import { forbidden, unauthorized } from "../lib/errors";
 

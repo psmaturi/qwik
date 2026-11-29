@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { hashRefreshToken } from "../src/lib/auth";
 import { cookieFrom, makeApp, registerOwner, uniqueEmail } from "./helpers";
 

@@ -3,8 +3,8 @@
  * the TV display and every customer status page, so they always agree.
  * Positions are computed here from the ordered WAITING list, never stored.
  */
-import { Prisma, prisma, type ServingStrategy, type TokenStatus } from "@tokenflow/db";
-import { estimateWait, maskName, maskPhone, movingAverage, remainingSec, type Estimate } from "@tokenflow/shared";
+import { Prisma, prisma, type ServingStrategy, type TokenStatus } from "@qwik/db";
+import { estimateWait, maskName, maskPhone, movingAverage, remainingSec, type Estimate } from "@qwik/shared";
 import { serviceDateFor } from "./dates";
 import { core } from "./context";
 

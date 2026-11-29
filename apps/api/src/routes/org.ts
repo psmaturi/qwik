@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { prisma } from "@tokenflow/db";
-import { BUSINESS_TEMPLATES } from "@tokenflow/shared";
+import { prisma } from "@qwik/db";
+import { BUSINESS_TEMPLATES } from "@qwik/shared";
 import { currentUser } from "../plugins/auth";
 import { orgTypeSchema, patchOf } from "../lib/schemas";
 

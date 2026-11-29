@@ -1,5 +1,6 @@
 import type { Redis } from "ioredis";
 import type { MessagingProvider } from "./messaging/types";
+import type { PushSender } from "./push";
 
 /** Anything with socket.io's `to(room).emit(...)` shape: the io Server (API) or a redis Emitter (worker). */
 export interface Broadcaster {
@@ -16,6 +17,8 @@ export interface CoreContext {
   redis: Redis;
   broadcaster: Broadcaster | null;
   messaging: MessagingProvider;
+  /** Browser push sender (null when VAPID keys are not configured). */
+  push?: PushSender | null;
   webPublicUrl: string;
   defaultCountryCode: string;
   /** BullMQ key prefix (tests use their own so they never touch dev queues). */
@@ -30,7 +33,7 @@ export function configureCore(c: CoreContext) {
 }
 
 export function core(): CoreContext {
-  if (!ctx) throw new Error("@tokenflow/core is not configured: call configureCore() at startup");
+  if (!ctx) throw new Error("@qwik/core is not configured: call configureCore() at startup");
   return ctx;
 }
 

@@ -2,7 +2,7 @@
  * Tenant-scoped loaders. Every lookup includes orgId, so an id from another
  * organization behaves exactly like an id that doesn't exist (404, no leak).
  */
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { assertBranchAccess, type AuthUser } from "../plugins/auth";
 import { badRequest, notFound } from "./errors";
 

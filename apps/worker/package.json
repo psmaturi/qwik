@@ -1,5 +1,5 @@
 {
-  "name": "@tokenflow/worker",
+  "name": "@qwik/worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@socket.io/redis-emitter": "^5.1.0",
-    "@tokenflow/core": "*",
-    "@tokenflow/db": "*",
-    "@tokenflow/shared": "*",
+    "@qwik/core": "*",
+    "@qwik/db": "*",
+    "@qwik/shared": "*",
     "bullmq": "^5.60.0",
     "ioredis": "^5.8.0"
   },

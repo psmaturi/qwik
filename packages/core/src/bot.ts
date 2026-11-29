@@ -6,8 +6,8 @@
  *
  * Interactive buttons / lists are used wherever possible so customers tap instead of type.
  */
-import { prisma, type Token } from "@tokenflow/db";
-import { buildAnswersValidator, fieldsSchemaSchema, normalizePhone, normalizeShortCode, type FieldDef } from "@tokenflow/shared";
+import { prisma, type Token } from "@qwik/db";
+import { buildAnswersValidator, fieldsSchemaSchema, normalizePhone, normalizeShortCode, type FieldDef } from "@qwik/shared";
 import { getBotState, setBotState, type BotState } from "./bot-state";
 import { core } from "./context";
 import { DomainError } from "./errors";

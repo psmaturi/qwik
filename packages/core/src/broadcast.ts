@@ -32,10 +32,10 @@ async function checkAlmostTurn(s: BranchSnapshot) {
   if (threshold <= 0) return;
   for (const svc of s.services) {
     for (const t of svc.tokens) {
-      if (t.ahead === null || t.ahead > threshold || t.channel !== "WHATSAPP") continue;
+      if (t.ahead === null || t.ahead > threshold) continue;
       // SET NX = notify at most once per token.
       const first = await redis.set(`tf:almost:${t.id}`, "1", "EX", 86_400, "NX");
-      if (first === "OK") await enqueueNotification(t.id, "ALMOST_TURN");
+      if (first === "OK") await enqueueNotification(t.id, "ALMOST_TURN", undefined, { whatsapp: t.channel === "WHATSAPP" });
     }
   }
 }

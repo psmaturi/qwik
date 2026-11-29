@@ -35,7 +35,7 @@ export default function QrPosterPage() {
     const url = await apiBlobUrl(`/branches/${branch.id}/qr?format=${format}&size=2048`);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `tokenflow-${branch.shortCode}.${format}`;
+    a.download = `qwik-${branch.shortCode}.${format}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }

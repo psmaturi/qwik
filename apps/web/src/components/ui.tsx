@@ -3,6 +3,7 @@
 import { forwardRef, useId } from "react";
 import { Loader2 } from "lucide-react";
 import type { TokenStatus } from "@/lib/types";
+export { Logo } from "./Brand";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -189,17 +190,6 @@ export function LiveIndicator({ connected, updatedAt, dark }: { connected: boole
     <span className={cx("inline-flex items-center gap-2 text-sm", dark ? "text-white/70" : "text-muted")} role="status" aria-live="polite">
       <span className={cx("size-2 rounded-full", connected ? "animate-pulse-dot bg-go" : "bg-stop")} aria-hidden />
       {connected ? `Live${updatedAt ? `, updated ${updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}` : "Reconnecting…"}
-    </span>
-  );
-}
-
-export function Logo({ dark, className }: { dark?: boolean; className?: string }) {
-  return (
-    <span className={cx("inline-flex items-center gap-2 font-board text-lg font-extrabold", dark ? "text-white" : "text-ink", className)}>
-      <span aria-hidden className="grid h-7 min-w-9 place-items-center rounded-md bg-signal px-1.5 text-[13px] text-ink">
-        A27
-      </span>
-      TokenFlow
     </span>
   );
 }

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # One Dockerfile, three images:  --target api | worker | web
-#   docker build --target api -t tokenflow-api .
+#   docker build --target api -t qwik-api .
 
 ARG NODE_IMAGE=node:22-bookworm-slim
 
@@ -25,8 +25,8 @@ ARG NEXT_PUBLIC_SOCKET_URL=http://localhost:4100
 ENV API_INTERNAL_URL=$API_INTERNAL_URL NEXT_PUBLIC_SOCKET_URL=$NEXT_PUBLIC_SOCKET_URL NEXT_TELEMETRY_DISABLED=1
 COPY . .
 RUN npx prisma generate --schema packages/db/prisma/schema.prisma
-RUN npm run build -w @tokenflow/api -w @tokenflow/worker
-RUN npm run build -w @tokenflow/web
+RUN npm run build -w @qwik/api -w @qwik/worker
+RUN npm run build -w @qwik/web
 
 # ---------- runtime base for api / worker ----------
 FROM ${NODE_IMAGE} AS node-runtime

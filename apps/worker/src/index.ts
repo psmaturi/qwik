@@ -9,8 +9,8 @@
  */
 import { Redis } from "ioredis";
 import { Emitter } from "@socket.io/redis-emitter";
-import { prisma } from "@tokenflow/db";
-import { closeQueues, configureCore, createMessagingProvider, startWorkers } from "@tokenflow/core";
+import { prisma } from "@qwik/db";
+import { closeQueues, configureCore, createMessagingProvider, createPushSender, startWorkers } from "@qwik/core";
 
 const env = process.env;
 if (!env.REDIS_URL || !env.DATABASE_URL) {
@@ -35,7 +35,8 @@ configureCore({
   redis: connection,
   broadcaster: new Emitter(emitterClient, { key: "tf:sio" }),
   messaging,
-  webPublicUrl: env.WEB_PUBLIC_URL ?? "http://localhost:3000",
+  push: createPushSender(env),
+  webPublicUrl: env.WEB_PUBLIC_URL ?? "http://localhost:3100",
   defaultCountryCode: env.DEFAULT_COUNTRY_CODE ?? "91",
   queuePrefix: env.QUEUE_PREFIX ?? "tf",
   logger: log,
@@ -46,7 +47,7 @@ const workers = await startWorkers({
   prefix: env.QUEUE_PREFIX ?? "tf",
   retentionDays: Number(env.RETENTION_DAYS ?? 90),
 });
-log.info({ messaging: messaging.name, queues: workers.map((w) => w.name) }, "worker ready");
+log.info({ messaging: messaging.name, push: Boolean(env.VAPID_PUBLIC_KEY), queues: workers.map((w) => w.name) }, "worker ready");
 
 const shutdown = async (signal: string) => {
   log.info({ signal }, "worker shutting down");

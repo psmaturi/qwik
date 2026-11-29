@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { currentUser } from "../plugins/auth";
 import { conflict } from "../lib/errors";
 import { createBranchBody, idParam, updateBranchBody } from "../lib/schemas";
@@ -105,7 +105,7 @@ export default async function branchRoutes(app: FastifyInstance) {
     const q = qrQuery.parse(req.query);
     const branch = await getBranchFor(me, id);
     const { qrTarget } = joinLinks(branch.shortCode);
-    const filename = `tokenflow-${branch.shortCode}.${q.format}`;
+    const filename = `qwik-${branch.shortCode}.${q.format}`;
     if (q.download) reply.header("content-disposition", `attachment; filename="${filename}"`);
     reply.header("cache-control", "private, max-age=300");
     if (q.format === "svg") return reply.type("image/svg+xml").send(await qrSvg(qrTarget, q.size));

@@ -1,5 +1,5 @@
-import { Prisma, prisma } from "@tokenflow/db";
-import { BUSINESS_TEMPLATES, generateBranchShortCode, type OrgTypeKey } from "@tokenflow/shared";
+import { Prisma, prisma } from "@qwik/db";
+import { BUSINESS_TEMPLATES, generateBranchShortCode, type OrgTypeKey } from "@qwik/shared";
 import { AppError } from "../lib/errors";
 
 const MAX_CODE_ATTEMPTS = 8;

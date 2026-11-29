@@ -7,7 +7,7 @@ import { Redis } from "ioredis";
 export default async function setup() {
   const dbDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../packages/db");
   const url =
-    process.env.TEST_DATABASE_URL ?? "postgresql://tokenflow:tokenflow@localhost:5433/tokenflow_test?schema=public";
+    process.env.TEST_DATABASE_URL ?? "postgresql://qwik:qwik@localhost:5433/qwik_test?schema=public";
   execSync("npx prisma migrate deploy", { cwd: dbDir, env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 
   // Old delayed jobs (e.g. no-show timers) from previous runs must not fire into this run.

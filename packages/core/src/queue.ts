@@ -13,7 +13,7 @@ import {
   type NotificationType,
   type Service,
   type Token,
-} from "@tokenflow/db";
+} from "@qwik/db";
 import {
   ACTIONS,
   LATE_MOVE_BACK_PLACES,
@@ -26,7 +26,7 @@ import {
   generatePublicSlug,
   normalizePhone,
   type TokenAction,
-} from "@tokenflow/shared";
+} from "@qwik/shared";
 import { z } from "zod";
 import { afterChange, suppressAlmostTurn } from "./broadcast";
 import { core } from "./context";
@@ -169,7 +169,7 @@ export async function joinQueue(input: JoinInput): Promise<JoinResult> {
   if (status && status.ahead !== null && status.ahead <= branch.almostTurnThreshold) await suppressAlmostTurn(token.id);
 
   await afterChange(branch.id);
-  if (token.channel === "WHATSAPP") await enqueueNotification(token.id, "JOINED", token.version);
+  if (token.channel === "WHATSAPP") await enqueueNotification(token.id, "JOINED", token.version, { whatsapp: true });
   return { token, created: true };
 }
 
@@ -271,7 +271,7 @@ async function afterCalled(token: Token & { counter: { name: string } | null }, 
   await afterChange(token.branchId, {
     called: { displayCode: token.displayCode, counterName: token.counter?.name ?? "", recall },
   });
-  if (token.channel === "WHATSAPP") await enqueueNotification(token.id, recall ? "RECALLED" : "CALLED", token.version);
+  await enqueueNotification(token.id, recall ? "RECALLED" : "CALLED", token.version, { whatsapp: token.channel === "WHATSAPP" });
   await scheduleNoShow(token.id, token.version, branch?.noShowGraceSec ?? 300);
 }
 
@@ -446,7 +446,13 @@ export async function applyAction(tokenId: string, action: TransitionAction, act
     await afterChange(token.branchId, { changedTokens: [{ id: token.id, slug: token.publicSlug }] });
     const notify = NOTIFY_ON[action];
     // Customers who act themselves on WhatsApp get the confirmation through this same message.
-    if (notify && token.channel === "WHATSAPP") await enqueueNotification(token.id, notify, token.version);
+    if (notify) {
+      // Customers acting on their own page don't need a push about it; WhatsApp still confirms (the bot's reply).
+      const selfService = actor.type === "CUSTOMER";
+      if (!selfService || token.channel === "WHATSAPP") {
+        await enqueueNotification(token.id, notify, token.version, { whatsapp: token.channel === "WHATSAPP", push: !selfService });
+      }
+    }
   }
   return result;
 }

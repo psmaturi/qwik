@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fieldsSchemaSchema } from "@tokenflow/shared";
+import { fieldsSchemaSchema } from "@qwik/shared";
 
 /**
  * PATCH schema from a create schema: every field optional and NO defaults.

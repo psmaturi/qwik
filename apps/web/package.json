@@ -1,5 +1,5 @@
 {
-  "name": "@tokenflow/web",
+  "name": "@qwik/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {

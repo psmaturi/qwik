@@ -1,5 +1,5 @@
 {
-  "name": "tokenflow",
+  "name": "qwik",
   "private": true,
   "version": "0.1.0",
   "description": "Real-time virtual queue & token management platform (QR + WhatsApp)",
@@ -12,21 +12,22 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
-    "dev:web": "npm run dev -w @tokenflow/web",
-    "dev:api": "npm run dev -w @tokenflow/api",
-    "dev:worker": "npm run dev -w @tokenflow/worker",
+    "dev:web": "npm run dev -w @qwik/web",
+    "dev:api": "npm run dev -w @qwik/api",
+    "dev:worker": "npm run dev -w @qwik/worker",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:up": "docker compose up -d postgres redis",
     "db:down": "docker compose down",
-    "db:generate": "npm run generate -w @tokenflow/db",
-    "db:migrate": "npm run migrate -w @tokenflow/db",
-    "db:seed": "npm run seed -w @tokenflow/db",
-    "db:studio": "npm run studio -w @tokenflow/db",
+    "db:generate": "npm run generate -w @qwik/db",
+    "db:migrate": "npm run migrate -w @qwik/db",
+    "db:seed": "npm run seed -w @qwik/db",
+    "db:studio": "npm run studio -w @qwik/db",
     "test:e2e": "playwright test",
     "load-test": "dotenv -e .env -- tsx scripts/load-test.ts",
-    "webhook:simulate": "dotenv -e .env -- tsx scripts/simulate-webhook.ts"
+    "webhook:simulate": "dotenv -e .env -- tsx scripts/simulate-webhook.ts",
+    "e2e:serve": "concurrently -k -n api,worker,web \"npm:dev:api\" \"npm:dev:worker\" \"npm run start -w @qwik/web\""
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

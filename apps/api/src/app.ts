@@ -4,8 +4,8 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
-import { prisma } from "@tokenflow/db";
-import { closeQueues, configureCore, createMessagingProvider } from "@tokenflow/core";
+import { prisma } from "@qwik/db";
+import { closeQueues, configureCore, createMessagingProvider, createPushSender } from "@qwik/core";
 import { config, corsOrigins, devToolsEnabled } from "./config";
 import { registerErrorHandler } from "./lib/errors";
 import { redis } from "./lib/redis";
@@ -44,6 +44,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
     redis,
     broadcaster: null,
     messaging: createMessagingProvider(process.env, redis),
+    push: createPushSender(process.env),
     webPublicUrl: config.WEB_PUBLIC_URL,
     defaultCountryCode: config.DEFAULT_COUNTRY_CODE,
     queuePrefix: config.QUEUE_PREFIX,

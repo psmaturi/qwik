@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 // Tests use their own database and Redis key prefix so dev / seed data is never touched.
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://tokenflow:tokenflow@localhost:5433/tokenflow_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://qwik:qwik@localhost:5433/qwik_test?schema=public";
 
 export default defineConfig({
   test: {
@@ -19,6 +19,9 @@ export default defineConfig({
       // Force the dev outbox provider even if real credentials exist in .env.
       WHATSAPP_ACCESS_TOKEN: "",
       WHATSAPP_PHONE_NUMBER_ID: "",
+      // Push is enabled in tests; a fake sender records what would be delivered.
+      VAPID_PUBLIC_KEY: "test-public-key",
+      VAPID_PRIVATE_KEY: "test-private-key",
     },
     testTimeout: 30_000,
     hookTimeout: 60_000,

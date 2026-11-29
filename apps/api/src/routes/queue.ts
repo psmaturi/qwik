@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { prisma } from "@tokenflow/db";
-import { applyAction, callNext, callToken, getBranchSnapshot, joinQueue, setPriority, staffView, type TransitionAction } from "@tokenflow/core";
+import { prisma } from "@qwik/db";
+import { applyAction, callNext, callToken, getBranchSnapshot, joinQueue, setPriority, staffView, type TransitionAction } from "@qwik/core";
 import { assertBranchAccess, currentUser, type AuthUser } from "../plugins/auth";
 import { forbidden, notFound } from "../lib/errors";
 import { idParam } from "../lib/schemas";

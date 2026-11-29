@@ -7,8 +7,8 @@
  */
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { appendChat, buildMetaWebhook, clearChat, core, readChat, setBotState, signMetaBody } from "@tokenflow/core";
-import { normalizePhone } from "@tokenflow/shared";
+import { appendChat, buildMetaWebhook, clearChat, core, readChat, setBotState, signMetaBody } from "@qwik/core";
+import { normalizePhone } from "@qwik/shared";
 import { config } from "../config";
 import { badRequest } from "../lib/errors";
 

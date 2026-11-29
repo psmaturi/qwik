@@ -1,11 +1,11 @@
 /**
  * Seeds a demo tenant built from the CLINIC template:
- *   owner:  owner@demo.tokenflow.dev / Demo@1234
- *   staff:  staff@demo.tokenflow.dev / Demo@1234
+ *   owner:  owner@demo.qwik.test / Demo@1234
+ *   staff:  staff@demo.qwik.test / Demo@1234
  * Idempotent: removes the previous demo org first.
  */
 import bcrypt from "bcryptjs";
-import { BUSINESS_TEMPLATES, formatDisplayCode, generatePublicSlug } from "@tokenflow/shared";
+import { BUSINESS_TEMPLATES, formatDisplayCode, generatePublicSlug } from "@qwik/shared";
 import { Prisma, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -32,8 +32,8 @@ async function main() {
 
   await prisma.user.createMany({
     data: [
-      { orgId: org.id, name: "Dr. Anita Rao", email: "owner@demo.tokenflow.dev", passwordHash, role: "OWNER" },
-      { orgId: org.id, branchId: branch.id, name: "Ravi (Front desk)", email: "staff@demo.tokenflow.dev", passwordHash, role: "STAFF" },
+      { orgId: org.id, name: "Dr. Anita Rao", email: "owner@demo.qwik.test", passwordHash, role: "OWNER" },
+      { orgId: org.id, branchId: branch.id, name: "Ravi (Front desk)", email: "staff@demo.qwik.test", passwordHash, role: "STAFF" },
     ],
   });
 
@@ -104,8 +104,8 @@ async function main() {
   const history = await seedHistory(org.id, branch.id, servicesByPrefix);
 
   console.log(`Seeded "${org.name}" (branch ${branch.shortCode}) with ${history} past visits.`);
-  console.log(`  owner@demo.tokenflow.dev / ${DEMO_PASSWORD}`);
-  console.log(`  staff@demo.tokenflow.dev / ${DEMO_PASSWORD}`);
+  console.log(`  owner@demo.qwik.test / ${DEMO_PASSWORD}`);
+  console.log(`  staff@demo.qwik.test / ${DEMO_PASSWORD}`);
 }
 
 /**

@@ -15,8 +15,8 @@ env:
   JWT_ACCESS_SECRET: ci-access-secret-0123456789abcdefghijklmnop
   JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdefghijklmnop
   REDIS_URL: redis://localhost:6379
-  DATABASE_URL: postgresql://tokenflow:tokenflow@localhost:5432/tokenflow?schema=public
-  TEST_DATABASE_URL: postgresql://tokenflow:tokenflow@localhost:5432/tokenflow_test?schema=public
+  DATABASE_URL: postgresql://qwik:qwik@localhost:5432/qwik?schema=public
+  TEST_DATABASE_URL: postgresql://qwik:qwik@localhost:5432/qwik_test?schema=public
 
 jobs:
   test:
@@ -26,12 +26,12 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: tokenflow
-          POSTGRES_PASSWORD: tokenflow
-          POSTGRES_DB: tokenflow
+          POSTGRES_USER: qwik
+          POSTGRES_PASSWORD: qwik
+          POSTGRES_DB: qwik
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U tokenflow" --health-interval 5s --health-timeout 3s --health-retries 10
+          --health-cmd "pg_isready -U qwik" --health-interval 5s --health-timeout 3s --health-retries 10
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -46,7 +46,7 @@ jobs:
       - run: npm ci
       - run: npx prisma generate --schema packages/db/prisma/schema.prisma
       - name: Create test database
-        run: PGPASSWORD=tokenflow psql -h localhost -U tokenflow -d tokenflow -c "CREATE DATABASE tokenflow_test;"
+        run: PGPASSWORD=qwik psql -h localhost -U qwik -d qwik -c "CREATE DATABASE qwik_test;"
       # Scripts load ../../.env; in CI the job's env provides the values.
       - run: touch .env
       - name: Type-check
@@ -64,12 +64,12 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: tokenflow
-          POSTGRES_PASSWORD: tokenflow
-          POSTGRES_DB: tokenflow
+          POSTGRES_USER: qwik
+          POSTGRES_PASSWORD: qwik
+          POSTGRES_DB: qwik
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U tokenflow" --health-interval 5s --health-timeout 3s --health-retries 10
+          --health-cmd "pg_isready -U qwik" --health-interval 5s --health-timeout 3s --health-retries 10
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -93,6 +93,7 @@ jobs:
       - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
       - run: touch .env
       - run: npx playwright install --with-deps chromium
+      - run: npm run build -w @qwik/web
       - run: npm run test:e2e
         env:
           CI: "true"
@@ -112,6 +113,6 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Build api / worker / web
         run: |
-          docker build --target api -t tokenflow-api .
-          docker build --target worker -t tokenflow-worker .
-          docker build --target web -t tokenflow-web .
+          docker build --target api -t qwik-api .
+          docker build --target worker -t qwik-worker .
+          docker build --target web -t qwik-web .

@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type { Worker } from "bullmq";
-import { prisma } from "@tokenflow/db";
-import { buildMetaWebhook, core, handleNoShowTimer, readChat, signMetaBody, startWorkers, type ChatEntry } from "@tokenflow/core";
+import { prisma } from "@qwik/db";
+import { buildMetaWebhook, core, handleNoShowTimer, readChat, signMetaBody, startWorkers, type ChatEntry } from "@qwik/core";
 import { makeApp, registerOwner, setupBranch, uniquePhone, webJoin, type BranchSetup, type Owner } from "./helpers";
 
 let app: FastifyInstance;

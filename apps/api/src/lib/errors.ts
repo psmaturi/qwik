@@ -1,7 +1,7 @@
 import type { FastifyError, FastifyInstance } from "fastify";
-import { Prisma } from "@tokenflow/db";
+import { Prisma } from "@qwik/db";
 import { ZodError, z } from "zod";
-import { DomainError } from "@tokenflow/core";
+import { DomainError } from "@qwik/core";
 
 export class AppError extends Error {
   constructor(

@@ -1,11 +1,11 @@
 import { createHmac, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import type { Role } from "@tokenflow/db";
+import type { Role } from "@qwik/db";
 import { config } from "../config";
 
 const accessKey = new TextEncoder().encode(config.JWT_ACCESS_SECRET);
-const ISSUER = "tokenflow";
+const ISSUER = "qwik";
 
 export interface AccessClaims {
   sub: string; // user id

@@ -11,5 +11,5 @@ export default defineConfig({
   clean: true,
   splitting: false,
   skipNodeModulesBundle: true,
-  noExternal: [/^@tokenflow\//],
+  noExternal: [/^@qwik\//],
 });

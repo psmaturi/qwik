@@ -1,36 +1,40 @@
 @import "tailwindcss";
 
 /*
- * TokenFlow design tokens.
+ * Qwik design tokens.
  * Ink + Paper for structure, Signal amber only for token numbers and "called"
  * moments (like a bank / railway token board), Go for the main action, Stop
  * for destructive actions.
  */
 @theme {
-  --color-ink: #14213d;
-  --color-ink-2: #22325a;
-  --color-ink-3: #33456f;
-  --color-paper: #f6f7fb;
+  /* Brand: Qwik Green, Token Orange, Ink, Mint (logo sheet) */
+  --color-ink: #0f172a;
+  --color-ink-2: #1e293b;
+  --color-ink-3: #334155;
+  --color-paper: #f7f9f8;
   --color-surface: #ffffff;
-  --color-line: #d8ddea;
-  --color-line-2: #e8ebf3;
-  --color-muted: #5a6478;
-  --color-signal: #ffb020;
-  --color-signal-soft: #fff4db;
-  --color-signal-ink: #7a4b00;
-  --color-go: #0b7a5e;
-  --color-go-dark: #08624b;
-  --color-go-soft: #e2f3ec;
+  --color-line: #dbe3df;
+  --color-line-2: #eaf0ed;
+  --color-muted: #55606f;
+  /* Token Orange: token numbers and "called" moments. Text on it is always Ink. */
+  --color-signal: #f97316;
+  --color-signal-soft: #fff1e7;
+  --color-signal-ink: #9a3412;
+  /* Qwik Green: the main action */
+  --color-go: #047857;
+  --color-go-dark: #065f46;
+  --color-go-soft: #ecfdf5;
+  --color-go-bright: #34d399;
   --color-stop: #b42318;
   --color-stop-soft: #fdecea;
-  --color-info: #2f5bd3;
+  --color-info: #1d4ed8;
   --color-info-soft: #e8eefc;
 
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 14px;
-  --radius-ctl: 10px;
+  --radius-card: 16px;
+  --radius-ctl: 12px;
 }
 
 @layer base {
@@ -51,12 +55,11 @@
   }
 }
 
-/* Signboard lettering: Archivo at full width, tabular figures so numbers don't jump. */
+/* Brand display lettering (Outfit) for headings and token numbers; tabular figures so numbers don't jump. */
 @utility font-board {
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 @utility tabular {

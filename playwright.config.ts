@@ -18,7 +18,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run dev",
+    // CI serves a production build of the web app (no cold page compiles); locally the dev servers.
+    command: process.env.CI ? "npm run e2e:serve" : "npm run dev",
     url: "http://localhost:3100/login",
     reuseExistingServer: true,
     timeout: 120_000,

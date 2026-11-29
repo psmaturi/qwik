@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { makeApp, registerOwner, setupBranch, uniquePhone, webJoin, type Owner } from "./helpers";
 
 let app: FastifyInstance;

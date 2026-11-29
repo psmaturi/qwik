@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { prisma, type Role } from "@tokenflow/db";
+import { prisma, type Role } from "@qwik/db";
 import { currentUser, type AuthUser } from "../plugins/auth";
 import { hashPassword } from "../lib/auth";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";

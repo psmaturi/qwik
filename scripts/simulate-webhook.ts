@@ -6,7 +6,7 @@
  *   npm run webhook:simulate -- --from 919876543210 --reply confirm:yes
  *   npm run webhook:simulate -- --from 919876543210 --text "STATUS" --twice   (tests de-duplication)
  */
-import { buildMetaWebhook, signMetaBody } from "@tokenflow/core";
+import { buildMetaWebhook, signMetaBody } from "@qwik/core";
 
 const flag = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);

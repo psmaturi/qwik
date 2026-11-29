@@ -4,9 +4,9 @@
  */
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { prisma } from "@tokenflow/db";
-import { applyAction, displayView, getBranchSnapshot, getPublicTokenStatus, joinQueue, leaveFeedback } from "@tokenflow/core";
-import { normalizePhone, normalizeShortCode } from "@tokenflow/shared";
+import { prisma } from "@qwik/db";
+import { applyAction, displayView, getBranchSnapshot, getPublicTokenStatus, isAllowedPushEndpoint, joinQueue, leaveFeedback, savePushSubscription } from "@qwik/core";
+import { normalizePhone, normalizeShortCode } from "@qwik/shared";
 import { config } from "../config";
 import { AppError, notFound } from "../lib/errors";
 import { joinLinks, qrSvg } from "../lib/qr";
@@ -113,6 +113,46 @@ export default async function publicRoutes(app: FastifyInstance) {
     if (!token) throw notFound("Token");
     await leaveFeedback(token.id, body.rating, body.comment);
     return reply.code(201).send({ ok: true });
+  });
+
+  // ---- Browser push notifications ----
+
+  app.get("/public/push/key", async (_req, reply) => {
+    if (!config.VAPID_PUBLIC_KEY || !config.VAPID_PRIVATE_KEY) {
+      return reply.code(404).send({ error: { code: "PUSH_DISABLED", message: "Push notifications are not set up on this server" } });
+    }
+    return { publicKey: config.VAPID_PUBLIC_KEY };
+  });
+
+  const pushBody = z.object({
+    endpoint: z.url().max(1000),
+    keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }),
+  });
+
+  /** The status page asks to be notified for this token. */
+  app.post("/public/t/:slug/push", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const { slug } = slugParam.parse(req.params);
+    const sub = pushBody.parse(req.body);
+    // SSRF guard: we will POST to this URL, so only real browser push services are allowed.
+    if (!isAllowedPushEndpoint(sub.endpoint)) throw new AppError(400, "INVALID_PUSH_ENDPOINT", "That isn't a browser push service address");
+    const token = await prisma.token.findUnique({ where: { publicSlug: slug }, select: { id: true, status: true } });
+    if (!token) throw notFound("Token");
+    if (token.status === "COMPLETED" || token.status === "CANCELLED") {
+      throw new AppError(409, "TOKEN_FINISHED", "This visit is already finished");
+    }
+    const count = await prisma.pushSubscription.count({ where: { tokenId: token.id } });
+    if (count >= 5) throw new AppError(409, "TOO_MANY_DEVICES", "Notifications are already on for 5 devices");
+    await savePushSubscription(token.id, sub, req.headers["user-agent"]);
+    return reply.code(201).send({ ok: true });
+  });
+
+  app.delete("/public/t/:slug/push", async (req, reply) => {
+    const { slug } = slugParam.parse(req.params);
+    const { endpoint } = z.object({ endpoint: z.string().max(1000) }).parse(req.body);
+    const token = await prisma.token.findUnique({ where: { publicSlug: slug }, select: { id: true } });
+    if (!token) throw notFound("Token");
+    await prisma.pushSubscription.deleteMany({ where: { tokenId: token.id, endpoint } });
+    return reply.code(204).send();
   });
 
   /** Public QR (for the TV screen / join page). Encodes only the branch's public join link. */

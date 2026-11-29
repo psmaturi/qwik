@@ -1,4 +1,4 @@
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { buildApp } from "./app";
 import { config } from "./config";
 import { redis } from "./lib/redis";

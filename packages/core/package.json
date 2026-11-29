@@ -1,5 +1,5 @@
 {
-  "name": "@tokenflow/core",
+  "name": "@qwik/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,14 +12,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tokenflow/db": "*",
-    "@tokenflow/shared": "*",
+    "@qwik/db": "*",
+    "@qwik/shared": "*",
     "bullmq": "^5.60.0",
     "ioredis": "^5.8.0",
+    "web-push": "^4.0.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/web-push": "^3.6.4",
     "typescript": "^5.9.0"
   }
 }

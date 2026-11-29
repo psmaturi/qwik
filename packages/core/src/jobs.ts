@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import type { NotificationType } from "@tokenflow/db";
+import type { NotificationType } from "@qwik/db";
 import type { InboundMessage } from "./messaging/types";
 import { core } from "./context";
 
@@ -50,15 +50,28 @@ export async function closeQueues() {
 /** One-shot notifications are de-duplicated by job id so a retry storm can't spam the customer. */
 const ONCE: NotificationType[] = ["JOINED", "ALMOST_TURN", "COMPLETED", "NO_SHOW", "CANCELLED", "LATE"];
 
-export async function enqueueNotification(tokenId: string, type: NotificationType, version?: number) {
-  const jobId = ONCE.includes(type) ? `notify-${tokenId}-${type}-${version ?? 0}` : undefined;
-  await getQueue(QUEUE.notifications).add("notify", { tokenId, type } satisfies NotifyJob, {
-    jobId,
+const PUSH_TYPES: NotificationType[] = ["ALMOST_TURN", "CALLED", "RECALLED", "NO_SHOW", "CANCELLED", "COMPLETED"];
+
+/**
+ * One job per channel, so a WhatsApp retry never re-sends a push (and vice versa).
+ * WhatsApp only for tokens that came in through WhatsApp; push for any token whose
+ * page subscribed (the worker skips it when nobody did).
+ */
+export async function enqueueNotification(tokenId: string, type: NotificationType, version: number | undefined, channels: { whatsapp: boolean; push?: boolean }) {
+  const once = ONCE.includes(type);
+  const opts = {
     attempts: 5,
-    backoff: { type: "exponential", delay: 2_000 },
+    backoff: { type: "exponential" as const, delay: 2_000 },
     removeOnComplete: { age: 86_400, count: 5_000 },
     removeOnFail: { age: 7 * 86_400 },
-  });
+  };
+  const q = getQueue(QUEUE.notifications);
+  if (channels.whatsapp) {
+    await q.add("notify", { tokenId, type } satisfies NotifyJob, { ...opts, jobId: once ? `notify-${tokenId}-${type}-${version ?? 0}` : undefined });
+  }
+  if (channels.push !== false && PUSH_TYPES.includes(type)) {
+    await q.add("push", { tokenId, type } satisfies NotifyJob, { ...opts, attempts: 3, jobId: once ? `push-${tokenId}-${type}-${version ?? 0}` : undefined });
+  }
 }
 
 export async function scheduleNoShow(tokenId: string, version: number, graceSec: number) {

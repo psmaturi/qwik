@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { config } from "../config";
 import {
   burnPasswordCheck,

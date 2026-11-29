@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { TAGLINE } from "@/components/Brand";
 import { HeroTicket } from "@/components/HeroTicket";
 
 const STEPS = [
@@ -118,7 +119,10 @@ export default function Landing() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted">
-          <Logo />
+          <span className="flex flex-wrap items-center gap-3">
+            <Logo size="sm" />
+            <span className="font-display text-base font-semibold text-ink-3">{TAGLINE}</span>
+          </span>
           <p>Customers only get messages about their own token. No marketing, ever.</p>
         </div>
       </footer>

@@ -117,9 +117,10 @@ export default function WhatsAppSimulator() {
       <main className="flex justify-center bg-paper p-4 sm:p-8">
         <div className="flex h-[min(820px,calc(100dvh-4rem))] w-full max-w-[400px] flex-col overflow-hidden rounded-[28px] border-8 border-ink bg-[#ece9e2] shadow-xl">
           <div className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
-            <span className="grid size-9 place-items-center rounded-full bg-signal font-board text-xs font-black text-ink">A27</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/qwik-whatsapp-profile.svg" alt="" className="size-9 rounded-full" />
             <div>
-              <p className="font-bold leading-tight">TokenFlow</p>
+              <p className="font-bold leading-tight">Qwik</p>
               <p className="text-xs text-white/70">Business account</p>
             </div>
           </div>

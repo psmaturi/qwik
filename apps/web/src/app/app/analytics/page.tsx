@@ -77,7 +77,7 @@ export default function AnalyticsPage() {
     const url = await apiBlobUrl(`/analytics/export.csv?${q}`);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `tokenflow-visits-${from}-to-${to}.csv`;
+    a.download = `qwik-visits-${from}-to-${to}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }

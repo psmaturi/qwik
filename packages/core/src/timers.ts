@@ -1,4 +1,4 @@
-import { prisma } from "@tokenflow/db";
+import { prisma } from "@qwik/db";
 import { core } from "./context";
 import { DomainError } from "./errors";
 import { applyAction, callNext } from "./queue";

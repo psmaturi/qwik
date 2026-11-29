@@ -6,7 +6,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { Prisma, prisma } from "@tokenflow/db";
+import { Prisma, prisma } from "@qwik/db";
 import { currentUser } from "../plugins/auth";
 import { badRequest } from "../lib/errors";
 import { getBranchFor } from "../lib/tenant";
@@ -70,7 +70,7 @@ export default async function analyticsRoutes(app: FastifyInstance) {
         .join(","),
     );
     reply.header("content-type", "text/csv; charset=utf-8");
-    reply.header("content-disposition", `attachment; filename="tokenflow-visits-${from.toISOString().slice(0, 10)}-to-${to.toISOString().slice(0, 10)}.csv"`);
+    reply.header("content-disposition", `attachment; filename="qwik-visits-${from.toISOString().slice(0, 10)}-to-${to.toISOString().slice(0, 10)}.csv"`);
     return reply.send(`﻿${header.join(",")}\n${lines.join("\n")}\n`);
   });
 
