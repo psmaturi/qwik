@@ -62,7 +62,11 @@ export default function QrPosterPage() {
       <article className="mx-auto w-full max-w-[520px] rounded-[var(--radius-card)] border border-line bg-surface px-10 py-12 text-center print:max-w-none print:border-0 print:px-0">
         <p className="text-lg font-bold text-muted">{info.orgName}</p>
         <h2 className="mt-1 font-board text-4xl font-black leading-tight">Skip the line</h2>
-        <p className="mx-auto mt-3 max-w-[30ch] text-lg">Scan to join the queue. We'll message you on WhatsApp when it's your turn.</p>
+        <p className="mx-auto mt-3 max-w-[30ch] text-lg">
+          {info.whatsappUrl
+            ? "Scan to join the queue. We'll message you on WhatsApp when it's your turn."
+            : "Scan to join the queue. Watch your place live and get a notification when it's your turn."}
+        </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={info.qrDataUrl} alt={`QR code that opens ${info.qrTarget}`} className="mx-auto mt-8 size-72" />
         <p className="mt-6 text-[15px] text-muted">No WhatsApp? Open this link:</p>
