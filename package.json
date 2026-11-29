@@ -1,0 +1,38 @@
+{
+  "name": "tokenflow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Real-time virtual queue & token management platform (QR + WhatsApp)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
+    "dev:web": "npm run dev -w @tokenflow/web",
+    "dev:api": "npm run dev -w @tokenflow/api",
+    "dev:worker": "npm run dev -w @tokenflow/worker",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose up -d postgres redis",
+    "db:down": "docker compose down",
+    "db:generate": "npm run generate -w @tokenflow/db",
+    "db:migrate": "npm run migrate -w @tokenflow/db",
+    "db:seed": "npm run seed -w @tokenflow/db",
+    "db:studio": "npm run studio -w @tokenflow/db",
+    "test:e2e": "playwright test",
+    "load-test": "dotenv -e .env -- tsx scripts/load-test.ts",
+    "webhook:simulate": "dotenv -e .env -- tsx scripts/simulate-webhook.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^10.0.7",
+    "dotenv-cli": "^11.1.0",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.15"
+  }
+}

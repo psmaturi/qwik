@@ -1,0 +1,78 @@
+name: tokenflow
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tokenflow
+      POSTGRES_PASSWORD: tokenflow
+      POSTGRES_DB: tokenflow
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tokenflow -d tokenflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---- The app itself (docker compose --profile app up --build) ----
+  api:
+    profiles: ["app"]
+    build: { context: ., target: api }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://tokenflow:tokenflow@postgres:5432/tokenflow?schema=public
+      REDIS_URL: redis://redis:6379
+      API_PORT: "4100"
+    ports: ["4100:4100"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    profiles: ["app"]
+    build: { context: ., target: worker }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://tokenflow:tokenflow@postgres:5432/tokenflow?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      target: web
+      args:
+        API_INTERNAL_URL: http://api:4100
+        NEXT_PUBLIC_SOCKET_URL: http://localhost:4100
+    ports: ["3100:3100"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:

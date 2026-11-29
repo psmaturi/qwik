@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/*
+ * TokenFlow design tokens.
+ * Ink + Paper for structure, Signal amber only for token numbers and "called"
+ * moments (like a bank / railway token board), Go for the main action, Stop
+ * for destructive actions.
+ */
+@theme {
+  --color-ink: #14213d;
+  --color-ink-2: #22325a;
+  --color-ink-3: #33456f;
+  --color-paper: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-line: #d8ddea;
+  --color-line-2: #e8ebf3;
+  --color-muted: #5a6478;
+  --color-signal: #ffb020;
+  --color-signal-soft: #fff4db;
+  --color-signal-ink: #7a4b00;
+  --color-go: #0b7a5e;
+  --color-go-dark: #08624b;
+  --color-go-soft: #e2f3ec;
+  --color-stop: #b42318;
+  --color-stop-soft: #fdecea;
+  --color-info: #2f5bd3;
+  --color-info-soft: #e8eefc;
+
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 14px;
+  --radius-ctl: 10px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-feature-settings: "tnum" 0;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-signal-soft);
+  }
+}
+
+/* Signboard lettering: Archivo at full width, tabular figures so numbers don't jump. */
+@utility font-board {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The paper token slip. Notches sit on the tear line itself, so they always line up. */
+@utility ticket {
+  background: var(--color-surface);
+  border-radius: 18px;
+  box-shadow: 0 1px 0 var(--color-line), 0 12px 24px rgb(20 33 61 / 0.08);
+}
+@utility ticket-tear {
+  position: relative;
+  border-top: 2px dashed var(--color-line);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: -15px;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: var(--notch-bg, var(--color-paper));
+  }
+  &::before { left: -14px; }
+  &::after { right: -14px; }
+}
+
+/* TV: a called row flashes amber twice. */
+@keyframes board-flash {
+  0%, 40%, 80% { background-color: var(--color-signal); color: var(--color-ink); }
+  20%, 60%, 100% { background-color: transparent; }
+}
+@utility animate-board-flash {
+  animation: board-flash 2.4s ease-out 1;
+}
+
+@keyframes number-in {
+  from { transform: translateY(30%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@utility animate-number-in {
+  animation: number-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@utility animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

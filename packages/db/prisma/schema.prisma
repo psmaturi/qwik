@@ -1,0 +1,399 @@
+// TokenFlow data model.
+// Organization (tenant) -> Branch -> Service (queue) / Counter (server) -> Token
+// Every tenant-owned row carries orgId so every query can be scoped by tenant.
+
+generator client {
+  provider      = "prisma-client-js"
+  // native for local dev; debian-openssl-3.0.x for the Docker images (node:22-bookworm-slim)
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum OrgType {
+  CLINIC
+  BANK
+  SALON
+  RESTAURANT
+  HOTEL
+  GOVERNMENT
+  OTHER
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  STAFF
+  DISPLAY
+}
+
+enum ServingStrategy {
+  FIFO
+  PRIORITY
+  CAPACITY_MATCH
+}
+
+enum CounterStatus {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum TokenStatus {
+  WAITING
+  CALLED
+  SERVING
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  SKIPPED
+}
+
+enum Channel {
+  WHATSAPP
+  WEB
+  STAFF
+}
+
+enum ActorType {
+  CUSTOMER
+  STAFF
+  SYSTEM
+}
+
+enum NotificationChannel {
+  WHATSAPP
+  SMS
+  PUSH
+}
+
+enum NotificationType {
+  JOINED
+  ALMOST_TURN
+  CALLED
+  RECALLED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  FEEDBACK_REQUEST
+  LATE
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+// ---------- Tenancy & auth ----------
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  type      OrgType  @default(OTHER)
+  plan      Plan     @default(FREE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users    User[]
+  branches Branch[]
+  services Service[]
+  counters Counter[]
+  tokens   Token[]
+
+  @@map("organizations")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  orgId        String
+  // Optional: STAFF / DISPLAY users are limited to one branch.
+  branchId     String?
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  org             Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branch          Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  sessions        Session[]
+  assignedCounter Counter[]
+
+  @@index([orgId])
+  @@map("users")
+}
+
+// Refresh-token sessions (stored hashed; rotated on refresh, revoked on logout).
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ---------- Venue configuration ----------
+
+model Branch {
+  id        String   @id @default(cuid())
+  orgId     String
+  name      String
+  address   String?
+  // Short, human-typable code used in the QR / WhatsApp JOIN message, e.g. BR-7KQ2.
+  shortCode String   @unique
+  timezone  String   @default("Asia/Kolkata")
+  // { "mon": [["09:00","18:00"]], ... }
+  openHours Json     @default("{}")
+  isOpen    Boolean  @default(true)
+  // Seconds a CALLED token may wait before it is auto-marked NO_SHOW.
+  noShowGraceSec      Int @default(300)
+  // Send "almost your turn" when this many people are ahead.
+  almostTurnThreshold Int @default(2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  services Service[]
+  counters Counter[]
+  tokens   Token[]
+  users    User[]
+
+  @@index([orgId])
+  @@map("branches")
+}
+
+// A "queue".
+model Service {
+  id            String          @id @default(cuid())
+  orgId         String
+  branchId      String
+  name          String
+  description   String?
+  // Token prefix, e.g. "A" -> A1, A2 ...
+  prefix        String
+  // Fallback average service time used until real data exists.
+  avgServiceSec Int             @default(300)
+  maxQueue      Int?
+  // JSON schema-ish list of custom fields the bot / web form must ask.
+  fieldsSchema  Json            @default("[]")
+  strategy      ServingStrategy @default(FIFO)
+  // PRIORITY strategy fairness: after N priority tokens, serve 1 normal token.
+  priorityBurst Int             @default(2)
+  // CAPACITY_MATCH: after being passed over N times a group gets priority.
+  maxPassOver   Int             @default(3)
+  isActive      Boolean         @default(true)
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  org           Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branch        Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  counters      CounterService[]
+  tokens        Token[]
+  dailyCounters DailyCounter[]
+
+  @@unique([branchId, prefix])
+  @@index([orgId])
+  @@index([branchId])
+  @@map("services")
+}
+
+// A "server": desk, doctor's cabin, chair, table.
+model Counter {
+  id             String        @id @default(cuid())
+  orgId          String
+  branchId       String
+  name           String
+  // Restaurants: seats at the table. Others: usually 1.
+  capacity       Int           @default(1)
+  status         CounterStatus @default(CLOSED)
+  assignedUserId String?
+  sortOrder      Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  org          Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branch       Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  assignedUser User?            @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  services     CounterService[]
+  tokens       Token[]
+
+  @@index([orgId])
+  @@index([branchId])
+  @@map("counters")
+}
+
+model CounterService {
+  counterId String
+  serviceId String
+
+  counter Counter @relation(fields: [counterId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([counterId, serviceId])
+  @@index([serviceId])
+  @@map("counter_services")
+}
+
+// ---------- Customers & tokens ----------
+
+// Shared across businesses (one person, one phone).
+model Customer {
+  id        String   @id @default(cuid())
+  phone     String?  @unique
+  name      String?
+  language  String   @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tokens Token[]
+
+  @@map("customers")
+}
+
+model Token {
+  id            String      @id @default(cuid())
+  orgId         String
+  branchId      String
+  serviceId     String
+  customerId    String?
+  // Day the number belongs to (numbers reset daily per service).
+  serviceDate   DateTime    @db.Date
+  number        Int
+  displayCode   String
+  status        TokenStatus @default(WAITING)
+  // 0 = normal; higher = more urgent (senior, emergency, VIP).
+  priority      Int         @default(0)
+  partySize     Int         @default(1)
+  fields        Json        @default("{}")
+  counterId     String?
+  channel       Channel
+  // Long random slug for the public status page (never sequential).
+  publicSlug    String      @unique
+  estWaitSec    Int?
+  passOverCount Int         @default(0)
+  rejoinCount   Int         @default(0)
+  lateCount     Int         @default(0)
+  // Incremented on every change so clients can detect missed events.
+  version       Int         @default(1)
+
+  joinedAt    DateTime  @default(now())
+  calledAt    DateTime?
+  servedAt    DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  org           Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  service       Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  customer      Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  counter       Counter?       @relation(fields: [counterId], references: [id], onDelete: SetNull)
+  events        TokenEvent[]
+  notifications Notification[]
+  feedback      Feedback?
+
+  @@unique([serviceId, serviceDate, number])
+  @@index([serviceId, status, priority, joinedAt])
+  @@index([branchId, status])
+  @@index([orgId, joinedAt])
+  @@index([customerId])
+  @@map("tokens")
+  // NOTE: partial unique index "one active token per (customerId, serviceId)"
+  // is created in raw SQL in the init migration (Prisma can't express it).
+}
+
+// Audit trail of every state transition (also the source for analytics).
+model TokenEvent {
+  id         String       @id @default(cuid())
+  tokenId    String
+  fromStatus TokenStatus?
+  toStatus   TokenStatus
+  actorType  ActorType
+  actorId    String?
+  counterId  String?
+  meta       Json?
+  createdAt  DateTime     @default(now())
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId])
+  @@index([createdAt])
+  @@map("token_events")
+}
+
+// Atomic per-service, per-day numbering: UPDATE ... SET lastNumber = lastNumber + 1 RETURNING.
+model DailyCounter {
+  serviceId  String
+  date       DateTime @db.Date
+  lastNumber Int      @default(0)
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, date])
+  @@map("daily_counters")
+}
+
+// ---------- Messaging ----------
+
+model Notification {
+  id                String              @id @default(cuid())
+  tokenId           String
+  channel           NotificationChannel
+  type              NotificationType
+  status            NotificationStatus  @default(QUEUED)
+  providerMessageId String?             @unique
+  attempts          Int                 @default(0)
+  error             String?
+  sentAt            DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId])
+  @@map("notifications")
+}
+
+// Webhook idempotency: WhatsApp may deliver the same message more than once.
+model ProcessedMessage {
+  providerMessageId String   @id
+  receivedAt        DateTime @default(now())
+
+  @@map("processed_messages")
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  tokenId   String   @unique
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@map("feedback")
+}

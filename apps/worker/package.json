@@ -1,0 +1,27 @@
+{
+  "name": "@tokenflow/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e ../../.env -- tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@socket.io/redis-emitter": "^5.1.0",
+    "@tokenflow/core": "*",
+    "@tokenflow/db": "*",
+    "@tokenflow/shared": "*",
+    "bullmq": "^5.60.0",
+    "ioredis": "^5.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "dotenv-cli": "^10.0.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

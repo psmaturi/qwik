@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+  # Test-only secrets (never used outside CI).
+  JWT_ACCESS_SECRET: ci-access-secret-0123456789abcdefghijklmnop
+  JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdefghijklmnop
+  REDIS_URL: redis://localhost:6379
+  DATABASE_URL: postgresql://tokenflow:tokenflow@localhost:5432/tokenflow?schema=public
+  TEST_DATABASE_URL: postgresql://tokenflow:tokenflow@localhost:5432/tokenflow_test?schema=public
+
+jobs:
+  test:
+    name: Type-check, test, build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tokenflow
+          POSTGRES_PASSWORD: tokenflow
+          POSTGRES_DB: tokenflow
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tokenflow" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/db/prisma/schema.prisma
+      - name: Create test database
+        run: PGPASSWORD=tokenflow psql -h localhost -U tokenflow -d tokenflow -c "CREATE DATABASE tokenflow_test;"
+      # Scripts load ../../.env; in CI the job's env provides the values.
+      - run: touch .env
+      - name: Type-check
+        run: npm run typecheck
+      - name: Unit + API tests (incl. concurrency, realtime, WhatsApp webhook)
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tokenflow
+          POSTGRES_PASSWORD: tokenflow
+          POSTGRES_DB: tokenflow
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tokenflow" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      API_PORT: 4100
+      WEB_PUBLIC_URL: http://localhost:3100
+      CORS_ORIGINS: http://localhost:3100
+      ENABLE_DEV_TOOLS: "true"
+      API_INTERNAL_URL: http://localhost:4100
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:4100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/db/prisma/schema.prisma
+      - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
+      - run: touch .env
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build api / worker / web
+        run: |
+          docker build --target api -t tokenflow-api .
+          docker build --target worker -t tokenflow-worker .
+          docker build --target web -t tokenflow-web .
