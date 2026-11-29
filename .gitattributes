@@ -1,0 +1,4 @@
+# Always LF in the repo and in checkouts (Docker / Linux CI / shell scripts need it)
+* text=auto eol=lf
+*.png binary
+*.pdf binary
