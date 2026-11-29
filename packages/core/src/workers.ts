@@ -13,13 +13,21 @@ import { handleNoShowTimer, runRetention } from "./timers";
 
 export interface WorkerOptions {
   connection: Redis;
+  /** Seconds an idle worker blocks waiting for jobs. Higher = fewer Redis commands (free Redis tiers). */
+  drainDelaySec?: number;
   prefix: string;
   retentionDays?: number;
   concurrency?: number;
 }
 
 export async function startWorkers(opts: WorkerOptions): Promise<Worker[]> {
-  const base = { connection: opts.connection, prefix: opts.prefix };
+  const base = {
+    connection: opts.connection,
+    prefix: opts.prefix,
+    drainDelay: opts.drainDelaySec ?? Number(process.env.WORKER_DRAIN_DELAY_SEC ?? 5),
+    // Stalled-job checks every 2 min instead of 30 s (also cuts idle Redis traffic).
+    stalledInterval: 120_000,
+  };
   const log = core().logger;
 
   const notifications = new Worker(

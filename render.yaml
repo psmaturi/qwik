@@ -1,0 +1,45 @@
+# Render Blueprint: the Qwik API (with the background workers running inside it).
+# Dashboard → New → Blueprint → pick this repo. Fill the "sync: false" values when asked.
+services:
+  - type: web
+    name: qwik-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci --include=dev && npx prisma generate --schema packages/db/prisma/schema.prisma && npm run build -w @qwik/api
+    # Apply pending migrations on every deploy, then start.
+    startCommand: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma && node apps/api/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Free plan has no background workers: run the job processors inside the API.
+      - key: RUN_WORKERS
+        value: "true"
+      # Fewer idle Redis commands (Upstash free tier).
+      - key: WORKER_DRAIN_DELAY_SEC
+        value: "30"
+      # Public demo: WhatsApp simulator stays available until a real number is connected.
+      - key: DEMO_MODE
+        value: "true"
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DATABASE_URL # Neon connection string (direct, sslmode=require)
+        sync: false
+      - key: REDIS_URL # Upstash: rediss://default:<password>@<host>:6379
+        sync: false
+      - key: WEB_PUBLIC_URL # https://<your-app>.vercel.app
+        sync: false
+      - key: CORS_ORIGINS # same as WEB_PUBLIC_URL
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT # https://<your-app>.vercel.app
+        sync: false

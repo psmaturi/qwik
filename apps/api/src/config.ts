@@ -26,12 +26,17 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().optional(),
+  /** Run the BullMQ workers inside the API process (free hosting without a separate worker). */
+  RUN_WORKERS: z.stringbool().default(false),
+  /** Public demo: allow the WhatsApp simulator in production, but only while real WhatsApp is NOT connected. */
+  DEMO_MODE: z.stringbool().default(false),
 });
 
 export type Config = z.infer<typeof envSchema>;
 
 function loadConfig(): Config {
-  const parsed = envSchema.safeParse(process.env);
+  // Hosts like Render pass the port as PORT.
+  const parsed = envSchema.safeParse({ ...process.env, API_PORT: process.env.API_PORT ?? process.env.PORT });
   if (!parsed.success) {
     console.error("Invalid environment configuration:\n" + z.prettifyError(parsed.error));
     process.exit(1);
@@ -42,5 +47,10 @@ function loadConfig(): Config {
 export const config = loadConfig();
 export const corsOrigins = config.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
 
-/** Dev tools (WhatsApp simulator) are never enabled in production, whatever the env says. */
-export const devToolsEnabled = config.ENABLE_DEV_TOOLS && config.NODE_ENV !== "production";
+/**
+ * WhatsApp simulator routes: on in development (ENABLE_DEV_TOOLS); in production only for a
+ * public demo (DEMO_MODE) and never once a real WhatsApp number is connected.
+ */
+export const devToolsEnabled =
+  (config.ENABLE_DEV_TOOLS && config.NODE_ENV !== "production") ||
+  (config.DEMO_MODE && !(config.WHATSAPP_ACCESS_TOKEN && config.WHATSAPP_PHONE_NUMBER_ID));
