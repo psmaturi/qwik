@@ -70,7 +70,9 @@ async function main() {
 
   // A few waiting tokens so dashboards have something to show.
   const opdId = servicesByPrefix.get("A")!;
-  const today = new Date(new Date().toISOString().slice(0, 10));
+  // "Today" in the branch's time zone (token numbers restart at local midnight).
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const today = new Date(`${localDay}T00:00:00.000Z`);
   const names = ["Priya S", "Arjun K", "Meena R", "Rahul D", "Fatima Z"];
   for (const [i, name] of names.entries()) {
     const number = i + 1;

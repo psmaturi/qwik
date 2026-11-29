@@ -9,7 +9,7 @@ import { QUEUE, getQueue, type InboundJob, type NoShowJob, type NotifyJob, type 
 import { PermanentSendError } from "./messaging/whatsapp-cloud";
 import { applyDeliveryStatus, deliverNotification, markNotificationFailed } from "./notify";
 import { deliverPush } from "./push";
-import { handleNoShowTimer, runRetention } from "./timers";
+import { expireStaleTokens, handleNoShowTimer, runRetention } from "./timers";
 
 export interface WorkerOptions {
   connection: Redis;
@@ -82,12 +82,15 @@ export async function startWorkers(opts: WorkerOptions): Promise<Worker[]> {
     QUEUE.maintenance,
     async (job) => {
       if (job.name === "retention") return runRetention(opts.retentionDays ?? 90);
+      if (job.name === "expire-stale") return expireStaleTokens();
       return null;
     },
     base,
   );
   // Daily at 03:00 server time.
   await getQueue(QUEUE.maintenance).upsertJobScheduler("retention-daily", { pattern: "0 3 * * *" }, { name: "retention" });
+  // Hourly: close tokens left over from an earlier local day (branches can be in any time zone).
+  await getQueue(QUEUE.maintenance).upsertJobScheduler("expire-stale-hourly", { pattern: "5 * * * *" }, { name: "expire-stale" });
 
   for (const w of [notifications, timers, inbound, maintenance]) {
     w.on("error", (err) => log.error({ err, worker: w.name }, "worker error"));

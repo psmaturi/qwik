@@ -71,6 +71,32 @@ describe("joining", () => {
     expect(res.json().error.details.fieldErrors.partySize).toBeDefined();
   });
 
+  it("a new day closes yesterday's leftovers, so token numbers never repeat in the queue", async () => {
+    const b = await setupBranch(app, owner);
+    const svc = b.services[0]!;
+    const yesterday = new Date(Date.now() - 2 * 86_400_000);
+    const day = new Date(`${yesterday.toISOString().slice(0, 10)}T00:00:00.000Z`);
+    const old = await prisma.token.create({
+      data: {
+        orgId: owner.orgId,
+        branchId: b.id,
+        serviceId: svc.id,
+        serviceDate: day,
+        number: 1,
+        displayCode: `${svc.prefix}1`,
+        channel: "WEB",
+        publicSlug: `stale-${b.id}`,
+        joinedAt: yesterday,
+      },
+    });
+    const fresh = await webJoin(app, b.shortCode, svc.id);
+    expect(fresh.displayCode).toBe(`${svc.prefix}1`);
+    expect((await prisma.token.findUniqueOrThrow({ where: { id: old.id } })).status).toBe("CANCELLED");
+    const q = (await app.inject({ method: "GET", url: `/branches/${b.id}/queue`, headers: owner.auth })).json();
+    expect(q.services[0].tokens.map((t: { displayCode: string }) => t.displayCode)).toEqual([`${svc.prefix}1`]);
+    expect((await status(fresh.slug)).position).toBe(1);
+  });
+
   it("refuses joins when the branch is closed and when the queue is full", async () => {
     const b = await setupBranch(app, owner);
     const svc = b.services[0]!;

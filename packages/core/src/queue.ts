@@ -34,6 +34,7 @@ import { localDateString } from "./dates";
 import { DomainError, domainNotFound } from "./errors";
 import { enqueueNotification, scheduleNoShow } from "./jobs";
 import { getPublicTokenStatus, waitingOrder } from "./snapshot";
+import { expireStaleTokens } from "./timers";
 
 export interface Actor {
   type: ActorType;
@@ -113,6 +114,13 @@ export async function joinQueue(input: JoinInput): Promise<JoinResult> {
   }
 
   const day = localDateString(branch.timezone);
+  // First join of a new local day: close tokens left over from earlier days first.
+  const counterToday = await prisma.dailyCounter.findUnique({
+    where: { serviceId_date: { serviceId: service.id, date: new Date(`${day}T00:00:00.000Z`) } },
+    select: { lastNumber: true },
+  });
+  if (!counterToday) await expireStaleTokens(branch.id);
+
   let token: Token;
   try {
     token = await prisma.$transaction(async (tx) => {

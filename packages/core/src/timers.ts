@@ -28,6 +28,40 @@ export async function handleNoShowTimer(tokenId: string, version: number): Promi
 }
 
 /**
+ * Day rollover: token numbers restart at local midnight, so tokens still waiting
+ * (or called / on hold) from an earlier day are closed — otherwise "A1" from
+ * yesterday and "A1" from today would sit in the same queue.
+ * Tokens being served right now are left alone.
+ */
+export async function expireStaleTokens(branchId?: string): Promise<number> {
+  const { localDateString } = await import("./dates");
+  const { afterChange } = await import("./broadcast");
+  const branches = await prisma.branch.findMany({ where: branchId ? { id: branchId } : {}, select: { id: true, timezone: true } });
+  let total = 0;
+  for (const b of branches) {
+    const today = new Date(`${localDateString(b.timezone)}T00:00:00.000Z`);
+    const stale = await prisma.token.findMany({
+      where: { branchId: b.id, serviceDate: { lt: today }, status: { in: ["WAITING", "CALLED", "SKIPPED"] } },
+      select: { id: true, status: true },
+    });
+    if (stale.length === 0) continue;
+    await prisma.$transaction([
+      prisma.token.updateMany({
+        where: { id: { in: stale.map((t) => t.id) }, status: { in: ["WAITING", "CALLED", "SKIPPED"] } },
+        data: { status: "CANCELLED", cancelledAt: new Date(), version: { increment: 1 } },
+      }),
+      prisma.tokenEvent.createMany({
+        data: stale.map((t) => ({ tokenId: t.id, fromStatus: t.status, toStatus: "CANCELLED" as const, actorType: "SYSTEM" as const, meta: { action: "dayEnded" } })),
+      }),
+    ]);
+    total += stale.length;
+    await afterChange(b.id);
+  }
+  if (total) core().logger.info({ expired: total }, "closed tokens left over from earlier days");
+  return total;
+}
+
+/**
  * Data retention: anonymize customers who haven't had an active token for
  * `days` days (phone + name removed, history kept for analytics), and clean up
  * old webhook ids and dead sessions.
