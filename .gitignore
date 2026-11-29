@@ -16,3 +16,6 @@ playwright-report/
 
 # Private planning document (kept local)
 Virtual_Queue_Platform_Project_Guide.pdf
+
+# Local file with production secrets to paste into dashboards (never commit)
+.deploy-secrets.txt
